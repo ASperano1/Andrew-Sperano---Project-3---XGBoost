@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO2 Emissions Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Vehicle CO2 Emissions Predictor</h1>
+        <p>Enter vehicle information to estimate CO2 emissions.</p>
+
+        <form id="predictionForm">
+
+            <label>Make</label>
+            <input type="text" id="Make" required>
+
+            <label>Vehicle Class</label>
+            <input type="text" id="VehicleClass" required>
+
+            <label>Engine Size (L)</label>
+            <input type="number" id="EngineSize" step="any" min="0" required>
+
+            <label>Cylinders</label>
+            <input type="number" id="Cylinders" min="1" step="1" required>
+
+            <label>Transmission</label>
+            <input type="text" id="Transmission" required>
+
+            <label>Fuel Type</label>
+            <input type="text" id="FuelType" required>
+
+            <label>Fuel Consumption City (L/100 km)</label>
+            <input type="number" id="City" step="any" min="0" required>
+
+            <label>Fuel Consumption Highway (L/100 km)</label>
+            <input type="number" id="Highway" step="any" min="0" required>
+
+            <label>Fuel Consumption Combined (L/100 km)</label>
+            <input type="number" id="Combined" step="any" min="0" required>
+
+            <button type="submit">Predict CO2 Emissions</button>
+        </form>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById("predictionForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const vehicle = {
+                "Make": document.getElementById("Make").value.trim().toUpperCase(),
+                "Vehicle Class": document.getElementById("VehicleClass").value.trim().toUpperCase(),
+                "Engine Size(L)": Number(document.getElementById("EngineSize").value),
+                "Cylinders": Number(document.getElementById("Cylinders").value),
+                "Transmission": document.getElementById("Transmission").value.trim().toUpperCase(),
+                "Fuel Type": document.getElementById("FuelType").value.trim().toUpperCase(),
+                "Fuel Consumption City (L/100 km)": Number(document.getElementById("City").value),
+                "Fuel Consumption Hwy (L/100 km)": Number(document.getElementById("Highway").value),
+                "Fuel Consumption Comb (L/100 km)": Number(document.getElementById("Combined").value)
+            };
+
+            const result = document.getElementById("result");
+            result.textContent = "Generating prediction...";
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(vehicle)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Prediction failed.");
+                }
+
+                result.textContent =
+                    "Predicted CO2 Emissions: " +
+                    data.predicted_co2_emissions_g_km + " g/km";
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            }
+        });
+    </script>
+
+</body>
+</html>
